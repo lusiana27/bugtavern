@@ -1,0 +1,43 @@
+# Bounty #2 — created for judges (day 10, 29 Nov 2026 ~10:12 WIB)
+
+Bounty #1 (demo, pool 9.5 GNOT) expires ~24h after its creation
+(deadline height 1489955); bounty #2 is the live bounty judges can
+actually try, with a ~30-day window.
+
+## Transaction
+
+- Sponsor key: `smoke-test` (throwaway testnet key, NOT a user wallet)
+- Call: `CreateBounty("TavernVault audit — open for judges",
+  scope=gno.land/r/g1ssyj4q3mlj4z8v0hfyauvkj6m97m7n2vem793m/vault,
+  tiers 5000000/3000000/1000000/500000 ugnot,
+  arbiter=g12fqnh9rnas905yulatpup9m57cc5tswam8uz8z, deadlineBlocks=740000)`
+  + `-send 9500000ugnot`, `-gas-fee 50000ugnot -gas-wanted 20000000`
+- **TX hash: `F1M7bqVeDa7iVpnaaQXa9qPgylAkUWUQrUOilgCry7A=`**
+- Height: 1465785; gas used 9,930,896; storage delta 6,305 bytes
+  (storage fee 630,500 ugnot); **total tx cost 680,500 ugnot**
+- Event: `BountyCreated` (bounty_id 2, pool_total 9500000)
+
+## Live verification (all via the Onyx RPC proxy, 29 Nov 2026 ~10:13 WIB)
+
+- `NextBountyID()` = 3 (bounty #2 is id 2 — read live, not assumed)
+- `GetBounty(2)`: sponsor g1ssyj4q3mlj4z8v0hfyauvkj6m97m7n2vem793m,
+  arbiter g12fqnh9rnas905yulatpup9m57cc5tswam8uz8z,
+  title "TavernVault audit — open for judges",
+  poolTotal 9,500,000, poolLeft 9,500,000, paidOut 0, refunded 0,
+  tiers 5,000,000 / 3,000,000 / 1,000,000 / 500,000,
+  createdAt 1465785, deadline 2205785 (= createdAt + 740,000),
+  status Open (1), paidTiers 0 (no tier paid yet)
+- `GetTotals()` = (2 bounties, 1 finding, locked 14,000,000,
+  paidOut 5,000,000, refunded 0)
+- Realm bank balance: 14,000,000 ugnot == total locked
+- Sponsor balance: 55,189,600 ugnot
+  (= 65,370,100 − 9,500,000 pool − 680,500 tx cost, exact)
+- gnoweb page: https://onyx.testnets.gno.land/r/g1ssyj4q3mlj4z8v0hfyauvkj6m97m7n2vem793m/bugtavern:bounty/2
+  → HTTP 200, 64,664 bytes, shows "Bounty #2" + the title + Pool left
+
+## Deadline
+
+Deadline height 2205785 is ~740,000 blocks after creation
+(~30 days at ~3.5 s/block), inside the design range
+24,600–2,214,000 blocks. Bounty #1 stays Open until its own
+deadline (1489955) and is left alone — it is the demo record.

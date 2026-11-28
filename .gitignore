@@ -1,0 +1,9 @@
+scripts/deploy-*.log
+# Video working files (intermediates live in ~/workspace/gnome-tavern/video/;
+# the final deliverable docs/bugtavern-demo-day9.mp4 IS tracked).
+video/
+shots/
+raw/
+*.mov
+*.wav
+*.aup3

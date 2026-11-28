@@ -1,0 +1,104 @@
+
+== STEP 0: Preflight (keys, faucet, realms live on Onyx)
+  [OK]   sponsor key smoke-test resolves: expected g1ssyj4q3mlj4z8v0hfyauvkj6m97m7n2vem793m, actual g1ssyj4q3mlj4z8v0hfyauvkj6m97m7n2vem793m
+  hunter:  g1xsclvl0cs870wz2ke842h8jqav07t7yx8uaq9a
+  arbiter: g12fqnh9rnas905yulatpup9m57cc5tswam8uz8z
+  faucet balances (ugnot): sponsor 80469000, hunter 2000000, arbiter 2000000
+  [OK]   sponsor faucet balance (>= 15 GNOT: 5 deposit + 9.5 bounty + gas): expected 15000000..100000000000, actual 80469000
+  [OK]   hunter faucet balance (>= 1 GNOT gas): expected 1000000..100000000000, actual 2000000
+  [OK]   arbiter faucet balance (>= 1 GNOT gas): expected 1000000..100000000000, actual 2000000
+  [OK]   package live: gno.land/p/g1ssyj4q3mlj4z8v0hfyauvkj6m97m7n2vem793m/tavernrules: contains "status":"live"
+  [OK]   package live: gno.land/r/g1ssyj4q3mlj4z8v0hfyauvkj6m97m7n2vem793m/bugtavern: contains "status":"live"
+  [OK]   package live: gno.land/r/g1ssyj4q3mlj4z8v0hfyauvkj6m97m7n2vem793m/vault: contains "status":"live"
+  [OK]   package live: gno.land/r/g1ssyj4q3mlj4z8v0hfyauvkj6m97m7n2vem793m/vaultfixed: contains "status":"live"
+
+== STEP 1: Sponsor deposits 5 GNOT into vault (victim balance)
+  [OK]   vault BalanceOf(sponsor) before deposit: expected 0, actual 0
+  tx M1PPYKQFD8rts16OZFjZtKuubswajk0DbLxsi1ohSQA= | 66900ugnot
+  [OK]   vault BalanceOf(sponsor) after deposit: expected 5000000, actual 5000000
+  [OK]   vault bank balance after deposit: expected 5000000, actual 5000000
+
+== STEP 2: POC: hunter calls Withdraw(sponsor, 5 GNOT) on the VULNERABLE vault
+  tx WGr64XAzjHSBJ4gYr6ctxjTAPq01Jc+4SjBMdGVxmEg=
+  hunter bank: 2000000 -> 6950000 (delta +4950000)
+  [OK]   vault BalanceOf(sponsor) after drain: expected 0, actual 0
+  [OK]   vault bank balance after drain: expected 0, actual 0
+  [OK]   hunter net gain from drain (5 GNOT minus gas): expected 4900000..5000000, actual 4950000
+  >>> POC PROVEN ON ONYX: Withdraw(victim) paid the CALLER, victim balance is 0.
+
+== STEP 3: Sponsor creates bounty (tiers 5/3/1/0.5 GNOT, arbiter) + 9.5 GNOT
+  next bounty id: 1
+  tx BrlWmH9TdNM0SkCGLsiApcmR4BK93TVLoIHD3jZ8ozQ= | 481700ugnot
+  [OK]   bugtavern bank balance (locked pool): expected 9500000, actual 9500000
+  [OK]   GetTotals locked: expected 9500000, actual 9500000
+
+== STEP 4: Hunter commits, then reveals the finding
+  next finding id: 1
+  commit input: 1|4|Missing access control on Withdraw|https://onyx.testnets.gno.land/r/g1ssyj4q3mlj4z8v0hfyauvkj6m97m7n2vem793m/vault|tavern-vault-salt-2026
+  commit hash:  7a752cbd818a139f131344cd02cdeab7d9c8b339ab3b8f363ddbd60e47837bc1
+  tx Ya8+zsjjDj1Odok3QieGbvCuUAuD6B51yDavWS2m5vs= | 311600ugnot
+  [OK]   finding status after commit (1=Committed): expected 1, actual 1
+  tx LKUBSbNa7yOBMoCxjRbZ0cJVa5ZooxVI3UW4VJ06Vx8= | 66200ugnot
+  [OK]   finding status after reveal (2=Revealed): expected 2, actual 2
+
+== STEP 5: Arbiter accepts at Critical — 5 GNOT payout to hunter
+  tx 3VqdH6mjbg6lh8zKvugP9hYkQHVA2jSr8myPWJrFM3Q= | 340200ugnot
+  [OK]   hunter gain from verdict (exact, arbiter pays gas): expected 5000000, actual 5000000
+  [OK]   realm loss from verdict (exact): expected 5000000, actual 5000000
+  [OK]   realm bank after payout: expected 4500000, actual 4500000
+  [OK]   finding status after verdict (3=Accepted): expected 3, actual 3
+  [OK]   GetTotals locked after payout: expected 4500000, actual 4500000
+  [OK]   GetTotals paidOut after payout: expected 5000000, actual 5000000
+  [OK]   ledger has payout 5,000,000: contains (5000000 int64)
+  [OK]   ledger has lock 9,500,000: contains (9500000 int64)
+
+== STEP 6: MarkFixed(1) after the vault fix is live
+  tx U7zz3A6I/bl05IiGKWZziASwv2oeet53C8DJMIPWELw= | 50300ugnot
+  [OK]   finding status after MarkFixed (7=Disclosed): expected 7, actual 7
+  [OK]   board shows disclosed finding HTTP status: expected 200, actual 200
+  [OK]   board shows disclosed finding contains [Missing access control on Withdraw]: contains Missing access control on Withdraw
+  [OK]   board shows disclosed finding contains [5 GNOT]: contains 5 GNOT
+  [OK]   leaderboard shows hunter + 5 GNOT HTTP status: expected 200, actual 200
+  [OK]   leaderboard shows hunter + 5 GNOT contains [Top hunters]: contains Top hunters
+  [OK]   leaderboard shows hunter + 5 GNOT contains [5 GNOT]: contains 5 GNOT
+
+== STEP 7: Closing checks: board, bounty, finding, hunter, leaderboard, ledger, help
+  [OK]   board HTTP status: expected 200, actual 200
+  [OK]   board contains [TavernVault audit]: contains TavernVault audit
+  [OK]   board contains [Missing access control on Withdraw]: contains Missing access control on Withdraw
+  [OK]   board contains [4.5]: contains 4.5
+  [OK]   board contains [Recently disclosed]: contains Recently disclosed
+  [OK]   bounty detail HTTP status: expected 200, actual 200
+  [OK]   bounty detail contains [Bounty #1]: contains Bounty #1
+  [OK]   bounty detail contains [Pool left]: contains Pool left
+  [OK]   bounty detail contains [4.5 GNOT]: contains 4.5 GNOT
+  [OK]   bounty detail contains [Disclosed]: contains Disclosed
+  [OK]   finding detail HTTP status: expected 200, actual 200
+  [OK]   finding detail contains [Finding #1]: contains Finding #1
+  [OK]   finding detail contains [Disclosed]: contains Disclosed
+  [OK]   finding detail contains [5 GNOT]: contains 5 GNOT
+  [OK]   finding detail contains [Confirmed: drains vault]: contains Confirmed: drains vault
+  [OK]   hunter profile HTTP status: expected 200, actual 200
+  [OK]   hunter profile contains [Accepted]: contains Accepted
+  [OK]   hunter profile contains [5 GNOT]: contains 5 GNOT
+  [OK]   hunter profile contains [Missing access control on Withdraw]: contains Missing access control on Withdraw
+  [OK]   leaderboard HTTP status: expected 200, actual 200
+  [OK]   leaderboard contains [Top hunters]: contains Top hunters
+  [OK]   leaderboard contains [Top arbiters]: contains Top arbiters
+  [OK]   leaderboard contains [5 GNOT]: contains 5 GNOT
+  [OK]   ledger HTTP status: expected 200, actual 200
+  [OK]   ledger contains [payout]: contains payout
+  [OK]   ledger contains [verdict accepted]: contains verdict accepted
+  [OK]   ledger contains [9.5 GNOT]: contains 9.5 GNOT
+  [OK]   ledger contains [lock]: contains lock
+  [OK]   help HTTP status: expected 200, actual 200
+  [OK]   help contains [sha256sum]: contains sha256sum
+  [OK]   help contains [CommitFinding]: contains CommitFinding
+  [OK]   help contains [Costs and limits]: contains Costs and limits
+
+================ DEMO (ONYX) SUMMARY ================
+Assertions passed: 65
+Assertions failed: 0
+Bounty #1, finding #1, hunter earned 5,000,000 ugnot.
+=====================================================
+DEMO OK — all 65 assertions passed on Onyx.
